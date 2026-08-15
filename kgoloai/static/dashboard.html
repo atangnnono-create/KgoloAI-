@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KgoloAI - Dashboard</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#1b5e20">
+  <link rel="icon" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KgoloAI">
+
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1>KgoloAI Dashboard</h1>
+    <p>Upload your daily financial records</p>
+  </header>
+
+  <div class="dashboard">
+    <div class="chart-container">
+      <canvas id="salesChart"></canvas>
+    </div>
+
+    <div class="insights-container">
+      <h2>Insights</h2>
+      <ul id="insightsList"></ul>
+      <input type="file" id="fileInput" accept=".csv" />
+      <button id="uploadBtn" onclick="uploadFile()">Upload</button>
+    </div>
+  </div>
+
+  <script src="/static/pwa.js"></script>
+  <script>
+    let salesChart = null;
+
+    // Redirect to login if not authenticated
+    const token = localStorage.getItem("jwt");
+    if (!token) {
+      window.location.href = "/";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderChart(csvText) {
+      const rows = csvText.trim().split("\n").map(r => r.split(","));
+      const headers = rows[0];
+      const salesIdx = headers.indexOf("sales");
+      const expensesIdx = headers.indexOf("expenses");
+      const dataRows = rows.slice(1);
+
+      const labels = dataRows.map((_, i) => `Record ${i + 1}`);
+      const sales = dataRows.map(r => parseFloat(r[salesIdx]) || 0);
+      const expenses = dataRows.map(r => parseFloat(r[expensesIdx]) || 0);
+
+      const ctx = document.getElementById("salesChart").getContext("2d");
+      if (salesChart) {
+        salesChart.destroy();
+      }
+      salesChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            { label: "Sales", data: sales, borderColor: "#2e7d32", fill: false },
+            { label: "Expenses", data: expenses, borderColor: "#c62828", fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "top" } }
+        }
+      });
+    }
+
+    async function uploadFile() {
+      const token = localStorage.getItem("jwt");
+      if (!token) {
+        alert("You must log in first!");
+        window.location.href = "/";
+        return;
+      }
+
+      const fileInput = document.getElementById("fileInput");
+      const file = fileInput.files[0];
+      if (!file) {
+        alert("Please choose a CSV file first.");
+        return;
+      }
+
+      const uploadBtn = document.getElementById("uploadBtn");
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = "Uploading...";
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch(`/upload`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.msg || "Upload failed");
+          return;
+        }
+
+        const insightsResponse = await fetch(`/insights`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (insightsResponse.status === 401) {
+          alert("Session expired. Please log in again.");
+          localStorage.removeItem("jwt");
+          window.location.href = "/";
+          return;
+        }
+
+        const insightsData = await insightsResponse.json();
+
+        const insightsList = document.getElementById("insightsList");
+        insightsList.innerHTML = "";
+        (insightsData.insights || []).forEach(insight => {
+          const li = document.createElement("li");
+          li.classList.add("insight-card");
+
+          const lower = insight.toLowerCase();
+          if (lower.includes("profitable") || lower.includes("grew")) {
+            li.classList.add("insight-positive");
+          } else if (lower.includes("declined")) {
+            li.classList.add("insight-neutral");
+          } else if (lower.includes("warning") || lower.includes("risk")) {
+            li.classList.add("insight-warning");
+          }
+
+          li.innerHTML = escapeHtml(insight);
+          insightsList.appendChild(li);
+        });
+
+        if (insightsData.csv) {
+          renderChart(insightsData.csv);
+        }
+
+        // The user has now finished their core task (upload + view insights) --
+        // this is the right moment to offer installing the app.
+        if (window.maybeShowInstallPrompt) {
+          window.maybeShowInstallPrompt();
+        }
+      } catch (err) {
+        alert("Something went wrong. Please try again.");
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = "Upload";
+      }
+    }
+  </script>
+</body>
+</html>

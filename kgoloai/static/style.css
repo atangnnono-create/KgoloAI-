@@ -1,0 +1,226 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  background: #f4f6f8;
+  color: #222;
+}
+
+header {
+  background: #1b5e20;
+  color: white;
+  padding: 24px;
+  text-align: center;
+}
+
+header p {
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.auth-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px 16px;
+}
+
+.form-box {
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  width: 280px;
+}
+
+.form-box h2 {
+  margin-bottom: 16px;
+}
+
+.form-box input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.form-box button {
+  width: 100%;
+  padding: 10px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.form-box button:hover {
+  background: #1b5e20;
+}
+
+.form-box button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+.dashboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.chart-container {
+  flex: 2;
+  min-width: 320px;
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.insights-container {
+  flex: 1;
+  min-width: 280px;
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.insights-container ul {
+  list-style: none;
+  margin-bottom: 16px;
+}
+
+.insight-card {
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  background: #eee;
+}
+
+.insight-positive {
+  background: #e8f5e9;
+  border-left: 4px solid #2e7d32;
+}
+
+.insight-neutral {
+  background: #fff8e1;
+  border-left: 4px solid #f9a825;
+}
+
+.insight-warning {
+  background: #ffebee;
+  border-left: 4px solid #c62828;
+}
+
+.insights-container input[type="file"] {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.insights-container button {
+  width: 100%;
+  padding: 10px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.insights-container button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+.install-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: -160px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 auto;
+  transition: bottom 0.3s ease;
+  z-index: 1000;
+}
+
+.install-banner.show {
+  bottom: 16px;
+}
+
+.install-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.install-banner-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.install-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.install-banner-text strong {
+  color: #1b5e20;
+}
+
+.install-banner-text span {
+  font-size: 13px;
+  color: #555;
+}
+
+.install-banner-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.install-btn-secondary {
+  background: #eee;
+  color: #333;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.install-btn-secondary:hover {
+  background: #ddd;
+}
+
+.install-btn-primary {
+  background: #2e7d32;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.install-btn-primary:hover {
+  background: #1b5e20;
+}

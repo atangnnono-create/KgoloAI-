@@ -1,0 +1,7 @@
+Flask
+flask-sqlalchemy
+flask-bcrypt
+flask-jwt-extended
+flask-cors
+cryptography
+pandas
